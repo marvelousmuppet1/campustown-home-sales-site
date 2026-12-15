@@ -290,6 +290,7 @@ loadSales('data/college_town_home_sales.csv')
     [renderQ1, renderQ2, renderQ3, renderQ4, renderQ5, renderQ6, renderQ7, renderQ8, renderQ9, renderQ10, renderInsights].forEach(f => f());
   })
   .catch(err => {
+    $('loading').classList.add('error');
     $('loading').innerHTML = location.protocol === 'file:'
       ? 'The data loads only from the live site. Open this page from its GitHub Pages address.'
       : `Sorry, the data could not be loaded (${esc(err.message)}). Please refresh the page.`;

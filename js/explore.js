@@ -125,7 +125,9 @@ function setupFilters() {
     try { await navigator.clipboard.writeText(location.href); flash('Link copied'); }
     catch { flash('Copy the address from your browser bar'); }
   });
+  const icon = '<svg class="sort-icon" viewBox="0 0 10 14" aria-hidden="true"><path class="up" d="M5 0l4.5 5.5h-9z"/><path class="down" d="M5 14L.5 8.5h9z"/></svg>';
   document.querySelectorAll('#city-table th[data-k]').forEach(th => {
+    th.innerHTML = `<span class="th-inner">${th.textContent}${icon}</span>`;
     th.addEventListener('click', () => sortBy(th.dataset.k));
     th.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sortBy(th.dataset.k); } });
   });
