@@ -241,6 +241,41 @@ function columnChart(el, o) {
   });
 }
 
+// ---------- line chart ----------
+// points: [{label, value, tip}] in order; labels are shown sparsely on the x axis
+function lineChart(el, o) {
+  if (!o.points.length) return mount(el, { ...o, empty: o.emptyText || 'No sales match these filters.' });
+  mount(el, o, W => {
+    const fs = W < 480 ? 10.5 : 12;
+    const yTitleW = 22;
+    const vals = o.points.map(p => p.value);
+    const yt = niceTicks(Math.min(...vals) * 0.9, Math.max(...vals) * 1.05, 4);
+    const tickW = Math.max(...yt.map(t => textWidth(o.tickFmt(t), fs))) + 8;
+    const lastLabel = o.fmt(vals[vals.length - 1]);
+    const plot = { x0: yTitleW + tickW, x1: W - Math.max(16, textWidth(lastLabel, fs, 600) / 2 + 4), y0: 26, y1: 230 };
+    const H = plot.y1 + 48;
+    const n = o.points.length;
+    const x = i => n === 1 ? (plot.x0 + plot.x1) / 2 : plot.x0 + (i / (n - 1)) * (plot.x1 - plot.x0);
+    const y = linear(yt[0], yt[yt.length - 1], plot.y1, plot.y0);
+    let s = svgOpen(W, H, o.title);
+    for (const t of yt) {
+      s += `<line class="grid" x1="${plot.x0}" x2="${plot.x1}" y1="${y(t)}" y2="${y(t)}"/>`;
+      s += `<text class="tick" x="${plot.x0 - 6}" y="${y(t)}" dy="0.35em" text-anchor="end">${esc(o.tickFmt(t))}</text>`;
+    }
+    const every = Math.ceil(n / Math.max(2, Math.floor((plot.x1 - plot.x0) / 64)));
+    o.points.forEach((p, i) => {
+      if (i % every === 0 || i === n - 1) s += `<text class="tick" x="${x(i)}" y="${plot.y1 + 16}" text-anchor="middle">${esc(p.label)}</text>`;
+    });
+    s += `<path class="line" d="${o.points.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p.value)}`).join('')}"/>`;
+    o.points.forEach((p, i) => {
+      s += `<g class="row hl" data-tip="${esc(p.tip)}"><rect class="hit" x="${x(i) - 14}" y="${plot.y0}" width="28" height="${plot.y1 - plot.y0}"/><circle class="pt" cx="${x(i)}" cy="${y(p.value)}" r="3.5"/></g>`;
+    });
+    s += `<text class="val" x="${x(n - 1)}" y="${y(vals[n - 1]) - 10}" text-anchor="middle" font-size="${fs}">${esc(lastLabel)}</text>`;
+    s += axisTitles(W, H, plot, o.xLabel, o.yLabel) + '</svg>';
+    return s;
+  });
+}
+
 // ---------- histogram with a marker line ----------
 // bins: [{x0, x1, count}], marker: {value, label}
 function histogram(el, o) {

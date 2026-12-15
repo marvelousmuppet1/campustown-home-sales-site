@@ -6,21 +6,123 @@
   <title>College-Town Home Sales: 10 Questions About 35,442 Sales</title>
   <meta name="description" content="An analysis of 35,442 home sales near 11 university campuses: prices, days on market, taxes and more.">
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="loading">
-  <header class="hero">
-    <h1>College-Town Home Sales</h1>
-    <p class="lede">Ten questions about 35,442 home sales near 11 university campuses, answered from the data.</p>
-    <p id="loading" class="loading-msg">Loading 35,442 sales…</p>
+  <header class="topbar">
+    <a class="brand" href="#top">College-Town Home Sales</a>
+    <nav class="toc" aria-label="Sections">
+      <a href="#explore">Explore</a><a href="#questions">Questions</a><a href="#insights">Insights</a><a href="#methods">Data &amp; methods</a>
+    </nav>
+    <button id="theme-toggle" class="btn btn-ghost" type="button" aria-pressed="false"><span class="theme-label">Dark mode</span></button>
   </header>
 
-  <nav class="toc" aria-label="Questions">
-    <a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a><a href="#q5">Q5</a>
-    <a href="#q6">Q6</a><a href="#q7">Q7</a><a href="#q8">Q8</a><a href="#q9">Q9</a><a href="#q10">Q10</a>
-  </nav>
+  <header class="hero" id="top">
+    <h1>College-Town Home Sales</h1>
+    <p class="lede">Ten questions about 35,442 home sales near 11 university campuses, answered from the data.</p>
+    <p id="loading" class="loading-msg" role="status">Loading 35,442 sales…</p>
+  </header>
 
   <main>
+    <section class="explore" id="explore" aria-labelledby="explore-title">
+      <h2 id="explore-title">Explore the market</h2>
+      <p class="note">These filters change the numbers, map, trend chart, comparison and table in this section. Q1–Q6 always use the full dataset, and Q7–Q10 have their own settings.</p>
+
+      <div class="filters" role="group" aria-label="Filters">
+        <label>Campus area <select id="f-campus"></select></label>
+        <label>City <select id="f-city"></select></label>
+        <label>Year of sale <select id="f-year"></select></label>
+        <label>Bedrooms <select id="f-beds"></select></label>
+        <label>Min price ($) <input id="f-pmin" type="number" min="10000" max="5000000" step="1000" inputmode="numeric"></label>
+        <label>Max price ($) <input id="f-pmax" type="number" min="10000" max="5000000" step="1000" inputmode="numeric"></label>
+
+        <fieldset class="range" id="r-dist">
+          <legend>Distance to campus (miles)</legend>
+          <div class="range-track"><div class="range-fill" id="r-dist-fill"></div>
+            <input type="range" id="r-dist-lo" aria-label="Minimum distance to campus">
+            <input type="range" id="r-dist-hi" aria-label="Maximum distance to campus"></div>
+          <div class="range-nums"><label>Min <input type="number" id="r-dist-min" inputmode="decimal"></label><label>Max <input type="number" id="r-dist-max" inputmode="decimal"></label></div>
+        </fieldset>
+        <fieldset class="range" id="r-yb">
+          <legend>Year built</legend>
+          <div class="range-track"><div class="range-fill" id="r-yb-fill"></div>
+            <input type="range" id="r-yb-lo" aria-label="Earliest year built">
+            <input type="range" id="r-yb-hi" aria-label="Latest year built"></div>
+          <div class="range-nums"><label>From <input type="number" id="r-yb-min" inputmode="numeric"></label><label>To <input type="number" id="r-yb-max" inputmode="numeric"></label></div>
+        </fieldset>
+
+        <label>Garage <select id="f-garage"></select></label>
+        <label>Basement <select id="f-basement"></select></label>
+        <label>Fireplace <select id="f-fireplace"></select></label>
+        <div class="filter-actions">
+          <button type="button" class="btn" id="f-reset">Reset filters</button>
+          <button type="button" class="btn btn-primary" id="f-copy">Copy link to this view</button>
+        </div>
+      </div>
+
+      <p class="scope" id="k-scope" aria-live="polite"></p>
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-label">Sales</div><div class="kpi-value" id="k-n">–</div></div>
+        <div class="kpi"><div class="kpi-label">Median sale price</div><div class="kpi-value" id="k-med">–</div></div>
+        <div class="kpi"><div class="kpi-label">Median days on market</div><div class="kpi-value" id="k-dom">–</div></div>
+        <div class="kpi"><div class="kpi-label">Median price per sq ft</div><div class="kpi-value" id="k-ppsf">–</div></div>
+        <div class="kpi"><div class="kpi-label">Median miles to campus</div><div class="kpi-value" id="k-miles">–</div></div>
+      </div>
+      <p class="empty-msg" id="explore-empty" hidden>No sales match these filters. Try widening them, or click Reset filters.</p>
+
+      <div class="explore-grid">
+        <div class="panel">
+          <h3 class="chart-title">Map: click a city to filter</h3>
+          <div id="map" class="map" aria-label="Map of the 18 cities. Click a city to filter."></div>
+          <p class="note">Circle size shows the number of matching sales. Click a selected city again to clear it.</p>
+        </div>
+        <div class="panel"><div class="chart" id="c-trend"></div></div>
+      </div>
+
+      <div class="panel compare">
+        <h3 class="chart-title">Side-by-side comparison</h3>
+        <div class="compare-pick">
+          <label>First <select id="cmp-a"></select></label>
+          <label>Second <select id="cmp-b"></select></label>
+        </div>
+        <div class="cmp-grid">
+          <div class="cmp-row cmp-headrow"><div></div><div class="cmp-head a" id="cmp-head-a"></div><div class="cmp-head b" id="cmp-head-b"></div></div>
+          <div id="cmp-body"></div>
+        </div>
+        <p class="note">Uses the year, bedroom, price, distance, year built and feature filters above, but not the campus or city filter.</p>
+      </div>
+
+      <div class="panel">
+        <div class="table-head">
+          <h3 class="chart-title">Results by city</h3>
+          <label class="sort-mobile">Sort by <select id="sort-mobile">
+            <option value="n:desc">Sales (most first)</option><option value="med:desc">Median price (highest first)</option>
+            <option value="med:asc">Median price (lowest first)</option><option value="dom:asc">Days on market (fastest first)</option>
+            <option value="ppsf:desc">Price per sq ft (highest first)</option><option value="city:asc">City (A–Z)</option>
+          </select></label>
+        </div>
+        <table class="data-table" id="city-table">
+          <thead><tr>
+            <th data-k="city" tabindex="0" scope="col">City</th>
+            <th data-k="campus" tabindex="0" scope="col">Campus area</th>
+            <th data-k="n" tabindex="0" scope="col">Sales</th>
+            <th data-k="med" tabindex="0" scope="col">Median price</th>
+            <th data-k="ppsf" tabindex="0" scope="col">Median $/sq ft</th>
+            <th data-k="dom" tabindex="0" scope="col">Median days on market</th>
+            <th data-k="sqft" tabindex="0" scope="col">Median sq ft</th>
+            <th data-k="miles" tabindex="0" scope="col">Median miles to campus</th>
+          </tr></thead>
+          <tbody id="city-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div id="questions" class="questions-intro">
+      <h2>Ten questions, answered</h2>
+      <p class="note">Every number is computed in your browser from the dataset. Unless a question says otherwise, only sales from $10,000 to $5,000,000 are used.</p>
+    </div>
+
     <section class="q" id="q1">
       <h2><span class="qnum">Q1</span> Which city has the highest median sale price?</h2>
       <p class="answer" id="a1"></p>
@@ -108,8 +210,12 @@
     <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
   </footer>
 
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="js/data.js"></script>
   <script src="js/charts.js"></script>
+  <script src="js/explore.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

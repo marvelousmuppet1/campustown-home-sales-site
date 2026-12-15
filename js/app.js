@@ -245,6 +245,7 @@ function dateRangeInfo() {
 }
 
 // ---------- start ----------
+setupTheme();
 loadSales('data/college_town_home_sales.csv')
   .then(rows => {
     S.all = rows;
@@ -252,6 +253,7 @@ loadSales('data/college_town_home_sales.csv')
     S.dateRange = dateRangeInfo();
     document.body.classList.remove('loading');
     setupQuestionControls();
+    setupExplore();
     [renderQ1, renderQ2, renderQ3, renderQ4, renderQ5, renderQ6, renderQ7, renderQ8, renderQ9, renderQ10].forEach(f => f());
   })
   .catch(err => {
