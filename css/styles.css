@@ -3,6 +3,13 @@
    Fonts: Lora (headings) and DM Sans (everything else), both from Google Fonts.
    Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64 px. */
 
+/* Fonts: DM Sans and Lora from Google Fonts (SIL Open Font License), served from /fonts. */
+@font-face { font-family: "DM Sans"; src: url("../fonts/dm-sans-latin-wght-normal.woff2") format("woff2-variations"), url("../fonts/dm-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 100 1000; font-style: normal; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("../fonts/dm-sans-latin-wght-italic.woff2") format("woff2"); font-weight: 100 1000; font-style: italic; font-display: swap; }
+@font-face { font-family: "Lora"; src: url("../fonts/lora-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Lora"; src: url("../fonts/lora-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Lora"; src: url("../fonts/lora-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
 /* ---------- tokens ---------- */
 :root {
   --bg: #f6f6f3; --surface: #ffffff; --surface-2: #f0f0ec;
@@ -261,14 +268,6 @@ footer { border-top: 1px solid var(--line); }
   .card { padding: var(--s4); border-radius: 12px; }
   .methods-grid, .compare-pick { grid-template-columns: 1fr; gap: var(--s3); }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sort-mobile { display: flex; align-items: center; gap: var(--s2); font-size: .85rem; font-weight: 600; color: var(--muted); }
-  .sort-mobile select { width: auto; }
-  .data-table thead { display: none; }
-  .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
-  .data-table tr { border: 1px solid var(--line); border-radius: var(--radius-sm); margin-bottom: var(--s2); padding: var(--s2) var(--s3); }
-  .data-table td { display: flex; justify-content: space-between; gap: var(--s4); border-bottom: none; padding: 3px 0; text-align: right !important; }
-  .data-table td::before { content: attr(data-label); color: var(--muted); text-align: left; font-weight: 500; }
-  .data-table td:first-child { font-size: 1rem; }
   .cmp-row { grid-template-columns: 1fr 1fr; gap: var(--s2) var(--s4); }
   .cmp-row .cmp-label { grid-column: 1 / -1; font-size: .85rem; }
   .cmp-headrow > div:first-child { display: none; }
@@ -290,3 +289,40 @@ footer { border-top: 1px solid var(--line); }
 .pair { display: flex; align-items: center; gap: 6px; }
 .pair-sep { color: var(--muted); }
 .pair input { padding-left: 10px; padding-right: 8px; }
+
+/* ---------- Design round 3: chart finish, phones, finishing touches ---------- */
+.chart-svg .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.tooltip, .leaflet-tooltip.map-tip {
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .14); font-family: var(--font-body); font-size: .82rem; line-height: 1.5; padding: 8px 12px;
+}
+.tooltip b, .leaflet-tooltip.map-tip b { display: inline-block; font-weight: 700; color: var(--accent); margin-bottom: 2px; }
+.leaflet-tooltip.map-tip::before { border-top-color: var(--line-strong); }
+.leaflet-container { font-family: var(--font-body); background: var(--surface-2); }
+.leaflet-bar a { background: var(--surface); color: var(--ink); border-bottom-color: var(--line); }
+.leaflet-bar a:hover { background: var(--surface-2); color: var(--ink); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 85%, transparent) !important; color: var(--muted); font-size: 10px; }
+.leaflet-control-attribution a { color: var(--muted); }
+.leaflet-interactive:focus-visible { outline: none; stroke: var(--accent); stroke-width: 3; }
+.chart-svg .row { outline: none; }
+@media (max-width: 760px) {
+  .kpis .kpi:first-child { grid-column: 1 / -1; }
+}
+/* Tables become cards below 860px so nothing scrolls sideways. */
+@media (max-width: 860px) {
+  .sort-mobile { display: flex; align-items: center; gap: var(--s2); font-size: .85rem; font-weight: 600; color: var(--muted); }
+  .sort-mobile select { width: auto; }
+  .data-table thead { display: none; }
+  .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
+  .data-table tr { border: 1px solid var(--line); border-radius: var(--radius-sm); margin-bottom: var(--s2); }
+  .data-table td { border-bottom: none; padding: 3px 0; }
+  .data-table td::before { content: attr(data-label); color: var(--muted); text-align: left; }
+  .data-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px var(--s4); padding: var(--s3); }
+  .data-table td { display: flex; flex-direction: column; align-items: flex-start; gap: 0; text-align: left !important; font-weight: 600; }
+  .data-table td::before { font-size: .75rem; font-weight: 600; }
+  .data-table td:first-child { grid-column: 1 / -1; font-size: 1.05rem; font-weight: 700; padding-bottom: 4px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+  .data-table td:first-child::before { display: none; }
+  .empty-row td { grid-column: 1 / -1; align-items: center; }
+  .empty-row td::before { display: none; }
+}
+.chart-svg.centered { margin: 0 auto; }

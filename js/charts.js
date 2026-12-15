@@ -26,6 +26,15 @@ function niceTicks(lo, hi, count = 5) {
   for (let v = start; v <= end + step / 2; v += step) ticks.push(+v.toFixed(10));
   return ticks;
 }
+// Keep every k-th tick so tick labels never overlap.
+function fitTicks(ticks, toX, label, fs = 11) {
+  const w = Math.max(...ticks.map(t => textWidth(label(t), fs))) + 12;
+  for (let k = 1; k <= ticks.length; k++) {
+    const kept = ticks.filter((_, i) => i % k === 0);
+    if (kept.length < 2 || Math.abs(toX(kept[1]) - toX(kept[0])) >= w) return kept;
+  }
+  return [ticks[0]];
+}
 const linear = (d0, d1, r0, r1) => v => r0 + ((v - d0) / (d1 - d0 || 1)) * (r1 - r0);
 
 // ---------- tooltip ----------
@@ -100,7 +109,7 @@ function barChart(el, o) {
     const fs = W < 480 ? 11 : 12;
     const rowH = o.rowHeight || (W < 480 ? 24 : 26);
     const barH = Math.round(rowH * 0.62);
-    const yTitleW = o.yLabel ? 22 : 0;
+    const yTitleW = o.yLabel ? 28 : 0;
     const labelW = Math.min(Math.max(...o.data.map(d => textWidth(d.label, fs))) + 10, W * (W < 480 ? 0.36 : 0.3));
     const vlabels = o.data.map(d => d.valueLabel ?? o.fmt(d.value));
     const vw = Math.max(...vlabels.map(t => textWidth(t, fs, 600))) + 10;
@@ -112,10 +121,13 @@ function barChart(el, o) {
     const H = plot.y1 + 46;
     const x = linear(d0, d1, plot.x0, plot.x1);
     let s = svgOpen(W, H, o.title);
-    for (const t of ticks) {
+    const tl = t => (o.tickFmt ? o.tickFmt(t) : o.fmt(t));
+    const shown = fitTicks(ticks, x, tl);
+    if (lo < 0 && !shown.includes(0)) shown.push(0);
+    for (const t of shown) {
       const tx = x(t);
       s += `<line class="grid${t === 0 ? ' zero' : ''}" x1="${tx}" x2="${tx}" y1="${plot.y0}" y2="${plot.y1}"/>`;
-      s += `<text class="tick" x="${tx}" y="${plot.y1 + 16}" text-anchor="middle">${esc(o.tickFmt ? o.tickFmt(t) : o.fmt(t))}</text>`;
+      s += `<text class="tick" x="${tx}" y="${plot.y1 + 16}" text-anchor="middle">${esc(tl(t))}</text>`;
     }
     o.data.forEach((d, i) => {
       const cy = plot.y0 + i * rowH + rowH / 2;
@@ -142,7 +154,7 @@ function dumbbellChart(el, o) {
   mount(el, o, W => {
     const fs = W < 480 ? 11 : 12;
     const rowH = W < 480 ? 24 : 26;
-    const yTitleW = o.yLabel ? 22 : 0;
+    const yTitleW = o.yLabel ? 28 : 0;
     const labelW = Math.min(Math.max(...o.data.map(d => textWidth(d.label, fs))) + 10, W * (W < 480 ? 0.36 : 0.3));
     const vw = Math.max(...o.data.map(d => textWidth(d.valueLabel, fs, 600))) + 12;
     const all = o.data.flatMap(d => [d.a, d.b]);
@@ -151,7 +163,7 @@ function dumbbellChart(el, o) {
     const H = plot.y1 + 46;
     const x = linear(0, ticks[ticks.length - 1], plot.x0, plot.x1);
     let s = svgOpen(W, H, o.title);
-    for (const t of ticks) {
+    for (const t of fitTicks(ticks, x, o.tickFmt)) {
       s += `<line class="grid" x1="${x(t)}" x2="${x(t)}" y1="${plot.y0}" y2="${plot.y1}"/>`;
       s += `<text class="tick" x="${x(t)}" y="${plot.y1 + 16}" text-anchor="middle">${esc(o.tickFmt(t))}</text>`;
     }
@@ -174,18 +186,19 @@ function dumbbellChart(el, o) {
 // ---------- slope chart: rank in two scenarios ----------
 // data: [{label, left, right, highlight, tip}] (ranks, 1 = top)
 function slopeChart(el, o) {
-  mount(el, o, W => {
+  mount(el, o, fullW => {
+    const W = Math.min(fullW, 760);
     const fs = W < 480 ? 10.5 : 12;
     const n = Math.max(...o.data.flatMap(d => [d.left, d.right]));
     const rowH = W < 480 ? 21 : 24;
     const labelW = Math.max(...o.data.map(d => textWidth(`${d.left}. ${d.label}`, fs, 600))) + 14;
-    const yTitleW = 22;
+    const yTitleW = 28;
     const plot = { x0: yTitleW + labelW, x1: W - labelW, y0: 34, y1: 34 + (n - 1) * rowH };
     const H = plot.y1 + 44;
     const y = r => plot.y0 + (r - 1) * rowH;
-    let s = svgOpen(W, H, o.title);
-    s += `<text class="col-head" x="${plot.x0}" y="14" text-anchor="middle">${esc(o.leftHead)}</text>`;
-    s += `<text class="col-head" x="${plot.x1}" y="14" text-anchor="middle">${esc(o.rightHead)}</text>`;
+    let s = svgOpen(W, H, o.title).replace('class="chart-svg"', 'class="chart-svg centered"');
+    s += `<text class="col-head" x="${plot.x0 + 4}" y="14" text-anchor="end">${esc(o.leftHead)}</text>`;
+    s += `<text class="col-head" x="${plot.x1 - 4}" y="14" text-anchor="start">${esc(o.rightHead)}</text>`;
     s += `<line class="grid" x1="${plot.x0}" x2="${plot.x0}" y1="${plot.y0 - 10}" y2="${plot.y1 + 10}"/>`;
     s += `<line class="grid" x1="${plot.x1}" x2="${plot.x1}" y1="${plot.y0 - 10}" y2="${plot.y1 + 10}"/>`;
     // draw unchanged lines first so highlighted ones sit on top
@@ -212,7 +225,7 @@ function columnChart(el, o) {
   if (!o.data.length) return mount(el, { ...o, empty: o.emptyText || 'No sales match these settings.' });
   mount(el, o, W => {
     const fs = W < 480 ? 10 : 12;
-    const yTitleW = 22;
+    const yTitleW = 28;
     const maxV = Math.max(...o.data.map(d => d.value), 1);
     const ticks = niceTicks(0, maxV, 4);
     const tickW = Math.max(...ticks.map(t => textWidth(o.fmt(t), fs))) + 8;
@@ -247,12 +260,12 @@ function lineChart(el, o) {
   if (!o.points.length) return mount(el, { ...o, empty: o.emptyText || 'No sales match these filters.' });
   mount(el, o, W => {
     const fs = W < 480 ? 10.5 : 12;
-    const yTitleW = 22;
+    const yTitleW = 28;
     const vals = o.points.map(p => p.value);
     const yt = niceTicks(Math.min(...vals) * 0.9, Math.max(...vals) * 1.05, 4);
     const tickW = Math.max(...yt.map(t => textWidth(o.tickFmt(t), fs))) + 8;
     const lastLabel = o.fmt(vals[vals.length - 1]);
-    const plot = { x0: yTitleW + tickW, x1: W - Math.max(16, textWidth(lastLabel, fs, 600) / 2 + 4), y0: 26, y1: 230 };
+    const plot = { x0: yTitleW + tickW, x1: W - 12, y0: 26, y1: 230 };
     const H = plot.y1 + 48;
     const n = o.points.length;
     const x = i => n === 1 ? (plot.x0 + plot.x1) / 2 : plot.x0 + (i / (n - 1)) * (plot.x1 - plot.x0);
@@ -270,7 +283,7 @@ function lineChart(el, o) {
     o.points.forEach((p, i) => {
       s += `<g class="row hl" data-tip="${esc(p.tip)}"><rect class="hit" x="${x(i) - 14}" y="${plot.y0}" width="28" height="${plot.y1 - plot.y0}"/><circle class="pt" cx="${x(i)}" cy="${y(p.value)}" r="3.5"/></g>`;
     });
-    s += `<text class="val" x="${x(n - 1)}" y="${y(vals[n - 1]) - 10}" text-anchor="middle" font-size="${fs}">${esc(lastLabel)}</text>`;
+    s += `<text class="val halo" x="${x(n - 1)}" y="${y(vals[n - 1]) - 12}" text-anchor="end" font-size="${fs}">${esc(lastLabel)}</text>`;
     s += axisTitles(W, H, plot, o.xLabel, o.yLabel) + '</svg>';
     return s;
   });
@@ -282,7 +295,7 @@ function histogram(el, o) {
   if (!o.bins.length) return mount(el, { ...o, empty: o.emptyText || 'No sales match these settings.' });
   mount(el, o, W => {
     const fs = W < 480 ? 10.5 : 12;
-    const yTitleW = 22;
+    const yTitleW = 28;
     const maxC = Math.max(...o.bins.map(b => b.count), 1);
     const yt = niceTicks(0, maxC, 4);
     const tickW = Math.max(...yt.map(t => textWidth(fmt.int(t), fs))) + 8;
@@ -296,7 +309,7 @@ function histogram(el, o) {
       s += `<line class="grid${t === 0 ? ' zero' : ''}" x1="${plot.x0}" x2="${plot.x1}" y1="${y(t)}" y2="${y(t)}"/>`;
       s += `<text class="tick" x="${plot.x0 - 6}" y="${y(t)}" dy="0.35em" text-anchor="end">${fmt.int(t)}</text>`;
     }
-    const xt = niceTicks(xMin, xMax, W < 480 ? 4 : 8).filter(t => t >= xMin && t <= xMax);
+    const xt = fitTicks(niceTicks(xMin, xMax, W < 480 ? 4 : 8).filter(t => t >= xMin && t <= xMax), x, o.xFmt);
     for (const t of xt) s += `<text class="tick" x="${x(t)}" y="${plot.y1 + 16}" text-anchor="middle">${esc(o.xFmt(t))}</text>`;
     for (const b of o.bins) {
       const x0 = x(b.x0) + 0.75, x1 = x(b.x1) - 0.75;
@@ -309,7 +322,7 @@ function histogram(el, o) {
       const mx = x(o.marker.value);
       const right = mx > (plot.x0 + plot.x1) / 2;
       s += `<line class="marker" x1="${mx}" x2="${mx}" y1="${plot.y0 - 4}" y2="${plot.y1}"/>`;
-      s += `<text class="marker-label" x="${right ? mx - 6 : mx + 6}" y="${plot.y0 + 8}" text-anchor="${right ? 'end' : 'start'}" font-size="${fs}">${esc(o.marker.label)}</text>`;
+      s += `<text class="marker-label halo" x="${right ? mx - 6 : mx + 6}" y="${plot.y0 + 8}" text-anchor="${right ? 'end' : 'start'}" font-size="${fs}">${esc(o.marker.label)}</text>`;
     }
     s += axisTitles(W, H, plot, o.xLabel, o.yLabel) + '</svg>';
     return s;

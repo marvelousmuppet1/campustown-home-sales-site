@@ -260,7 +260,8 @@ function tileURL() {
   return `https://{s}.basemaps.cartocdn.com/${dark ? 'dark_all' : 'light_all'}/{z}/{x}/{y}{r}.png`;
 }
 function selectCity(city) {
-  if (F.city === city) { F.city = ''; } else { F.city = city; F.campus = cityCampus[city]; }
+  // Clicking the selected city again clears both the city and its campus area.
+  if (F.city === city) { F.city = ''; F.campus = ''; } else { F.city = city; F.campus = cityCampus[city]; }
   update();
 }
 function renderMap() {
