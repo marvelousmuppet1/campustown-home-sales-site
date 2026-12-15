@@ -1,16 +1,30 @@
-/* First working version: basic layout and chart colors. */
+/* ---------- Design round 1: type and color ----------
+   Palette: neutral grays plus one accent (teal) for answers and one contrast color (amber).
+   Fonts: Lora for headings, DM Sans for everything else (both free on Google Fonts). */
 :root {
-  --bg: #ffffff; --surface: #ffffff; --ink: #222; --muted: #666; --line: #ddd;
-  --bar: #9aa0a6; --accent: #2563eb; --neg: #b45309;
+  --bg: #f6f6f3; --surface: #ffffff; --surface-2: #f0f0ec;
+  --ink: #1d1e20; --muted: #696b70; --line: #e2e2dc;
+  --bar: #c4c7cc;           /* quiet bars */
+  --accent: #0f766e;        /* teal: the answer */
+  --accent-soft: #ccebe7;
+  --neg: #c2410c;           /* amber: decreases, slowest, lowest */
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Lora", Georgia, "Times New Roman", serif;
 }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+body { margin: 0; font-family: var(--font-body); font-size: 16px; color: var(--ink); background: var(--bg); line-height: 1.55; }
+h1, h2 { font-family: var(--font-head); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 .5rem; }
+h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); }
+h3 { font-family: var(--font-body); font-weight: 700; }
+.lede { font-size: 1.15rem; color: var(--muted); max-width: 40rem; }
+a { color: var(--accent); }
 .hero, main, footer, .toc { max-width: 60rem; margin: 0 auto; padding: 0 1rem; }
 .hero { padding-top: 2rem; }
 .toc { display: flex; flex-wrap: wrap; gap: .5rem; padding-bottom: 1rem; }
 .q { border-top: 1px solid var(--line); padding: 1.5rem 0; }
 .q h2 { font-size: 1.25rem; margin: 0 0 .5rem; }
-.qnum { color: var(--accent); }
+.qnum { color: var(--accent); font-family: var(--font-body); font-weight: 700; }
 .note { color: var(--muted); font-size: .9rem; margin: 0 0 .5rem; }
 .answer { margin: .5rem 0 1rem; }
 .explain { display: block; margin-top: .4rem; color: var(--muted); }
@@ -25,7 +39,7 @@ footer { color: var(--muted); font-size: .85rem; padding-bottom: 2rem; }
 .chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; align-items: baseline; }
 .chart-title { font-size: 1rem; margin: 0 0 .5rem; }
 .chart-svg { display: block; max-width: 100%; height: auto; overflow: visible; }
-.chart-svg text { fill: var(--ink); font-size: 12px; }
+.chart-svg text { fill: var(--ink); font-size: 12px; font-family: var(--font-body); }
 .chart-svg .tick { fill: var(--muted); font-size: 11px; }
 .chart-svg .axis-title { fill: var(--muted); font-size: 12px; }
 .chart-svg .grid { stroke: var(--line); }
@@ -54,8 +68,9 @@ footer { color: var(--muted); font-size: .85rem; padding-bottom: 2rem; }
 
 /* ---------- Round 2: features ---------- */
 [data-theme="dark"] {
-  --bg: #161616; --surface: #1f1f1f; --ink: #e8e8e8; --muted: #a0a0a0; --line: #3a3a3a;
-  --bar: #6b7178; --accent: #60a5fa; --neg: #f59e0b;
+  --bg: #121315; --surface: #1b1c1f; --surface-2: #232427;
+  --ink: #ececea; --muted: #a0a2a7; --line: #313338;
+  --bar: #4d5157; --accent: #2dd4bf; --accent-soft: #134e4a; --neg: #fb923c;
 }
 html { scroll-behavior: smooth; }
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
@@ -64,7 +79,7 @@ html { scroll-behavior: smooth; }
 .topbar .toc { margin: 0; padding: 0; max-width: none; flex: 1; }
 .toc a { color: var(--ink); }
 .btn { font: inherit; padding: .45rem .8rem; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; cursor: pointer; }
-.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary { background: var(--accent); color: var(--surface); border-color: var(--accent); font-weight: 600; }
 .explore { padding: 1rem 0 2rem; }
 .filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .75rem 1rem; align-items: end; }
 .filters label { display: flex; flex-direction: column; font-size: .85rem; gap: .2rem; }
@@ -144,3 +159,10 @@ html { scroll-behavior: smooth; }
 .citation { border-top: 1px solid var(--line); padding-top: 1rem; font-size: .9rem; }
 .data-table.plain th { cursor: default; }
 @media (max-width: 760px) { .methods-grid { grid-template-columns: 1fr; gap: 0; } }
+
+.chart-svg .val { font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart-svg .hl .val, .chart-svg .hl .cat { fill: var(--accent); font-weight: 700; }
+.chart-svg .neg .val { fill: var(--neg); }
+.chart-title { font-family: var(--font-body); font-weight: 700; }
+.kpi-value { font-family: var(--font-head); }
+.city-marker.selected { fill: var(--accent); }
