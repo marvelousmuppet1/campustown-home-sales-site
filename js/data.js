@@ -119,6 +119,7 @@ const fmt = {
     return '$' + v;
   },
   int: v => (v == null ? '–' : Math.round(v).toLocaleString('en-US')),
+  sales: v => (v == null ? '–' : Math.round(v).toLocaleString('en-US') + (Math.round(v) === 1 ? ' sale' : ' sales')),
   dec: (v, d = 1) => (v == null ? '–' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })),
   pct: (v, d = 1) => (v == null ? '–' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%'),
   signedPct: (v, d = 1) => (v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '%'),

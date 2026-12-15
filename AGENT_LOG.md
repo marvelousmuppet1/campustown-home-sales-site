@@ -29,3 +29,9 @@ Copy this outline for each entry:
   - Tick labels overlapped on phones.
   - Clicking a selected city again left its campus filter on.
   All of these were fixed before the final version.
+
+## 2026-12-14: Final check before submitting
+
+- **Asked:** "redo everything and publish it with the correct fixes than what i had previous tried myself"
+- **Agent produced:** Instead of rebuilding, it opened the site in a headless browser and compared every Q1–Q10 answer with pandas, including Q7 at 10 bedrooms, Q8 at $300,000–$500,000 (a two-way tie) and Q10 with a $10,000,000 budget. All matched. It also checked phone and tablet widths for sideways scrolling, dark mode and chart tooltips.
+- **Checked or changed:** Two small fixes. Counts of one now read "1 sale" instead of "1 sales" (Q7 showed "(1 sales)" at 10 bedrooms), with matching verbs. Tooltips are now held inside every edge of the screen and limited to the screen's width on phones, after a Q7 tooltip looked cut off in my screenshot.

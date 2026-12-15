@@ -43,11 +43,16 @@ tooltip.className = 'tooltip';
 tooltip.setAttribute('role', 'tooltip');
 document.addEventListener('DOMContentLoaded', () => document.body.appendChild(tooltip));
 function placeTooltip(x, y) {
-  const pad = 14, w = tooltip.offsetWidth, h = tooltip.offsetHeight;
+  // Keep the tooltip fully inside the visible page (the scrollbar is not counted).
+  const pad = 14, edge = 8;
+  const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+  tooltip.style.maxWidth = Math.min(260, vw - edge * 2) + 'px';
+  const w = tooltip.offsetWidth, h = tooltip.offsetHeight;
   let left = x + pad, top = y + pad;
-  if (left + w > window.innerWidth - 8) left = x - w - pad;
-  if (left < 8) left = 8;
-  if (top + h > window.innerHeight - 8) top = y - h - pad;
+  if (left + w > vw - edge) left = x - w - pad;
+  if (top + h > vh - edge) top = y - h - pad;
+  left = Math.max(edge, Math.min(left, vw - w - edge));
+  top = Math.max(edge, Math.min(top, vh - h - edge));
   tooltip.style.left = left + 'px';
   tooltip.style.top = top + 'px';
 }
@@ -313,7 +318,7 @@ function histogram(el, o) {
     for (const t of xt) s += `<text class="tick" x="${x(t)}" y="${plot.y1 + 16}" text-anchor="middle">${esc(o.xFmt(t))}</text>`;
     for (const b of o.bins) {
       const x0 = x(b.x0) + 0.75, x1 = x(b.x1) - 0.75;
-      s += `<g class="row" data-tip="${esc(`${o.xFmt(b.x0)} to ${o.xFmt(b.x1)}<br><b>${fmt.int(b.count)}</b> sales`)}">`;
+      s += `<g class="row" data-tip="${esc(`${o.xFmt(b.x0)} to ${o.xFmt(b.x1)}<br><b>${fmt.sales(b.count)}</b>`)}">`;
       s += `<rect class="hit" x="${x(b.x0)}" y="${plot.y0}" width="${x(b.x1) - x(b.x0)}" height="${plot.y1 - plot.y0}"/>`;
       s += `<rect class="bar" x="${x0}" y="${y(b.count)}" width="${Math.max(x1 - x0, 1)}" height="${plot.y1 - y(b.count)}"/>`;
       s += `</g>`;

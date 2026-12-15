@@ -8,7 +8,7 @@ function renderQ1() {
   const rows = [...groupBy(S.valid, r => r.city)].map(([city, rs]) => ({ city, med: median(rs.map(r => r.price)), n: rs.length }))
     .sort((a, b) => b.med - a.med);
   const top = best(rows, 'med', 'max'), low = rows[rows.length - 1];
-  $('a1').innerHTML = `${b(listJoin(top.map(t => t.city)))} has the highest median sale price: ${b(fmt.usd(top[0].med))}, from ${fmt.int(top[0].n)} sales.
+  $('a1').innerHTML = `${b(listJoin(top.map(t => t.city)))} has the highest median sale price: ${b(fmt.usd(top[0].med))}, from ${fmt.sales(top[0].n)}.
     ${rows[1].city} is close behind at ${fmt.usd(rows[1].med)}, and ${low.city} is lowest at ${fmt.usd(low.med)}.`;
   barChart($('c1'), {
     title: 'Median sale price by city', xLabel: 'Median sale price', yLabel: 'City',
@@ -138,13 +138,13 @@ function renderQ7() {
   const low = best(rows, 'med', 'min');
   $('a7').innerHTML = rows.length
     ? `For homes with exactly ${b(beds + ' bedroom' + (beds === 1 ? '' : 's'))}, ${b(listJoin(low.map(l => l.city)))} ${low.length > 1 ? 'tie for' : 'has'} the lowest median sale price: ${b(fmt.usd(low[0].med))}
-       (${listJoin(low.map(l => fmt.int(l.n) + ' sales'))}). ${fmt.int(rs.length)} sales in ${rows.length} ${rows.length === 1 ? 'city' : 'cities'} have this bedroom count.
+       (${listJoin(low.map(l => fmt.sales(l.n)))}). ${fmt.sales(rs.length)} in ${rows.length} ${rows.length === 1 ? 'city' : 'cities'} ${rs.length === 1 ? 'has' : 'have'} this bedroom count.
        ${missing.length ? `<span class="explain">No ${beds}-bedroom sales in: ${missing.join('; ')}.</span>` : ''}`
     : `There are no sales with exactly ${beds} bedrooms. Try another number.`;
   barChart($('c7'), {
     title: `Median sale price of ${beds}-bedroom homes by city`, xLabel: 'Median sale price', yLabel: 'City',
     fmt: fmt.usd, tickFmt: fmt.usdShort, emptyText: `No ${beds}-bedroom sales match. Try another number of bedrooms.`,
-    data: rows.map(r => ({ label: r.city, value: r.med, valueLabel: `${fmt.usd(r.med)} · ${fmt.int(r.n)} sales`, highlight: low.includes(r),
+    data: rows.map(r => ({ label: r.city, value: r.med, valueLabel: `${fmt.usd(r.med)} · ${fmt.sales(r.n)}`, highlight: low.includes(r),
       tip: `<b>${r.city}</b><br>${beds}-bedroom median: ${fmt.usd(r.med)}<br>Sales: ${fmt.int(r.n)}` }))
   });
 }
@@ -164,12 +164,12 @@ function renderQ8() {
   $('a8').innerHTML = lo > hi ? 'The minimum price is above the maximum. Swap them to see results.'
     : rows.length
       ? `For sales from ${b(range)}, ${b(listJoin(fast.map(f => f.city)))} ${fast.length > 1 ? `tie for the shortest median days on market, at ${b(fmt.days(fast[0].dom))} each` : `has the shortest median days on market: ${b(fmt.days(fast[0].dom))}`}
-         (${listJoin(fast.map(f => fmt.int(f.n) + ' sales'))}). In total, ${fmt.int(rs.length)} sales in this range have both a list and a contract date.`
+         (${listJoin(fast.map(f => fmt.sales(f.n)))}). In total, ${fmt.sales(rs.length)} in this range ${rs.length === 1 ? 'has' : 'have'} both a list and a contract date.`
       : `No sales from ${range} have both a list date and a contract date.`;
   barChart($('c8'), {
     title: `Median days on market by city, ${range}`, xLabel: 'Median days on market (list to contract)', yLabel: 'City',
     fmt: v => fmt.dec(v) + ' days', tickFmt: v => fmt.int(v), emptyText: 'No sales match this price range.',
-    data: lo > hi ? [] : rows.map(r => ({ label: r.city, value: r.dom, valueLabel: `${fmt.dec(r.dom)} days · ${fmt.int(r.n)} sales`, highlight: fast.includes(r),
+    data: lo > hi ? [] : rows.map(r => ({ label: r.city, value: r.dom, valueLabel: `${fmt.dec(r.dom)} days · ${fmt.sales(r.n)}`, highlight: fast.includes(r),
       tip: `<b>${r.city}</b><br>Median days on market: ${fmt.dec(r.dom)}<br>Sales used: ${fmt.int(r.n)}` }))
   });
 }
@@ -183,14 +183,14 @@ function renderQ9() {
   const range = S.dateRange;
   const partial = year === range.minYear || year === range.maxYear;
   $('a9').innerHTML = rs.length
-    ? `${b(city)} recorded ${b(fmt.int(rs.length) + ' sales')} in ${year}. The busiest month was ${b(listJoin(top.map(t => t.month)))}, with ${b(fmt.int(top[0].n) + ' sales')}${top.length > 1 ? ' each' : ''}.
+    ? `${b(city)} recorded ${b(fmt.sales(rs.length))} in ${year}. The busiest month was ${b(listJoin(top.map(t => t.month)))}, with ${b(fmt.sales(top[0].n))}${top.length > 1 ? ' each' : ''}.
        ${partial ? `<span class="explain">${year} is a partial year: the data covers sales from ${range.minLabel} to ${range.maxLabel}.</span>` : ''}`
     : `${city} has no recorded sales in ${year}.`;
   columnChart($('c9'), {
     title: `Sales per month, ${city}, ${year}`, xLabel: 'Month of sale', yLabel: 'Number of sales', fmt: fmt.int,
     emptyText: `${city} has no recorded sales in ${year}.`,
     data: rs.length ? counts.map(c => ({ label: c.month.slice(0, 3), shortLabel: c.month[0], value: c.n, highlight: top.includes(c),
-      tip: `<b>${c.month} ${year}</b><br>${fmt.int(c.n)} sales` })) : []
+      tip: `<b>${c.month} ${year}</b><br>${fmt.sales(c.n)}` })) : []
   });
 }
 
@@ -202,7 +202,7 @@ function renderQ10() {
   const rs = S.valid.filter(r => r.campus === campus && r.price <= budget && r.beds >= minBeds);
   const med = median(rs.map(r => r.miles));
   $('a10').innerHTML = rs.length
-    ? `Near ${b(campus)}, ${b(fmt.int(rs.length) + ' sales')} were at or under ${b(fmt.usd(Math.min(budget, PRICE_MAX)))} with ${b(minBeds + ' or more bedrooms')}.
+    ? `Near ${b(campus)}, ${b(fmt.sales(rs.length))} ${rs.length === 1 ? 'was' : 'were'} at or under ${b(fmt.usd(Math.min(budget, PRICE_MAX)))} with ${b(minBeds + ' or more bedrooms')}.
        Their median distance to campus is ${b(fmt.dec(med) + ' miles')}.`
     : `No sales near ${campus} match a budget of ${fmt.usd(budget)} with ${minBeds} or more bedrooms. Try a higher budget or fewer bedrooms.`;
   const step = 0.5, maxMi = Math.ceil(Math.max(...S.valid.map(r => r.miles)) / step) * step;
