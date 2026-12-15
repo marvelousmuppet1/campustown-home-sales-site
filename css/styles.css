@@ -1,0 +1,53 @@
+/* First working version: basic layout and chart colors. */
+:root {
+  --bg: #ffffff; --surface: #ffffff; --ink: #222; --muted: #666; --line: #ddd;
+  --bar: #9aa0a6; --accent: #2563eb; --neg: #b45309;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+.hero, main, footer, .toc { max-width: 60rem; margin: 0 auto; padding: 0 1rem; }
+.hero { padding-top: 2rem; }
+.toc { display: flex; flex-wrap: wrap; gap: .5rem; padding-bottom: 1rem; }
+.q { border-top: 1px solid var(--line); padding: 1.5rem 0; }
+.q h2 { font-size: 1.25rem; margin: 0 0 .5rem; }
+.qnum { color: var(--accent); }
+.note { color: var(--muted); font-size: .9rem; margin: 0 0 .5rem; }
+.answer { margin: .5rem 0 1rem; }
+.explain { display: block; margin-top: .4rem; color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 1rem; margin: .5rem 0; }
+.controls label { display: flex; flex-direction: column; font-size: .85rem; gap: .2rem; }
+.loading-msg { color: var(--muted); }
+body:not(.loading) .loading-msg { display: none; }
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 2rem; }
+
+/* charts */
+.chart { width: 100%; }
+.chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; align-items: baseline; }
+.chart-title { font-size: 1rem; margin: 0 0 .5rem; }
+.chart-svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.chart-svg text { fill: var(--ink); font-size: 12px; }
+.chart-svg .tick { fill: var(--muted); font-size: 11px; }
+.chart-svg .axis-title { fill: var(--muted); font-size: 12px; }
+.chart-svg .grid { stroke: var(--line); }
+.chart-svg .grid.zero { stroke: var(--muted); }
+.chart-svg .hit, .chart-svg .hitline { fill: transparent; stroke: transparent; }
+.chart-svg .hitline { stroke-width: 12; }
+.chart-svg .bar { fill: var(--bar); }
+.chart-svg .hl .bar { fill: var(--accent); }
+.chart-svg .neg .bar { fill: var(--neg); }
+.chart-svg .link { stroke: var(--bar); stroke-width: 2; }
+.chart-svg .dot-a { fill: var(--bar); }
+.chart-svg .dot-b { fill: var(--ink); }
+.chart-svg .hl .link, .chart-svg .hl .dot-a { stroke: var(--accent); fill: var(--accent); }
+.chart-svg .slope .link { stroke: var(--line); }
+.chart-svg .slope.hl .link { stroke: var(--accent); stroke-width: 2.5; }
+.chart-svg .marker { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 3; }
+.chart-svg .marker-label { fill: var(--accent); font-weight: 600; }
+.chart-svg .col-head { font-weight: 600; }
+.legend { font-size: .85rem; color: var(--muted); }
+.key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 .25rem 0 .5rem; vertical-align: middle; }
+.key-a { background: var(--bar); }
+.key-b { background: var(--ink); }
+.chart-empty { color: var(--muted); padding: 1rem 0; }
+.tooltip { position: fixed; z-index: 50; pointer-events: none; background: #222; color: #fff; padding: .4rem .6rem; border-radius: 4px; font-size: .8rem; opacity: 0; }
+.tooltip.show { opacity: 1; }
