@@ -217,6 +217,39 @@ function renderQ10() {
   });
 }
 
+// ---------- Insights P1 and methods notes ----------
+function renderInsights() {
+  const under = S.all.filter(r => r.price < PRICE_MIN), over = S.all.filter(r => r.price > PRICE_MAX);
+  const meanAll = mean(S.all.map(r => r.price)), meanV = mean(S.valid.map(r => r.price));
+  const medAll = median(S.all.map(r => r.price)), medV = median(S.valid.map(r => r.price));
+  const maxSale = Math.max(...S.all.map(r => r.price)), zero = S.all.filter(r => r.price === 0).length;
+  const rows = [...groupBy(S.all, r => r.city)].map(([city, rs]) => {
+    const v = rs.filter(r => r.valid);
+    const mA = mean(rs.map(r => r.price)), mV = mean(v.map(r => r.price));
+    return { city, removed: rs.length - v.length, mA, mV, chg: (mV - mA) / mA * 100, dA: median(rs.map(r => r.price)), dV: median(v.map(r => r.price)) };
+  }).filter(r => r.removed > 0).sort((a, b2) => a.chg - b2.chg);
+  const ath = rows[0];
+  const A = rankByMean(S.all), V = rankByMean(S.valid);
+  const maxMedShift = Math.max(...rows.map(r => Math.abs(r.dV - r.dA)));
+  $('p1-text').innerHTML = `The data sheet warns that some prices are impossible. ${fmt.int(under.length)} sales are under $10,000, including ${zero === 1 ? 'one' : fmt.int(zero)} at $0,
+    and ${fmt.int(over.length)} are over $5,000,000, up to ${fmt.usd(maxSale)}. I handled this the way the project asks: every figure uses only sales from $10,000 to $5,000,000, except Q2, Q3 and Q9, which ask for all rows.
+    The rule removes ${fmt.int(under.length + over.length)} of ${fmt.int(S.all.length)} sales, only ${fmt.pct((under.length + over.length) / S.all.length * 100)}, but it changes the results more than that suggests.
+    Across all sales, the mean falls from ${b(fmt.usd(meanAll))} to ${b(fmt.usd(meanV))}, while the median stays at ${b(fmt.usd(medV))}${medAll === medV ? ' both ways' : ` (${fmt.usd(medAll)} before)`}.
+    The effect is concentrated in a few cities. ${ath.city}'s mean drops ${b(fmt.pct(Math.abs(ath.chg)))}, from ${fmt.usd(ath.mA)} to ${fmt.usd(ath.mV)}, which moves it from ${ordinal(A[ath.city].rank)} to ${ordinal(V[ath.city].rank)} in the mean-price ranking (Q3).
+    No city's median moves by more than ${fmt.usd(maxMedShift)}. That is why the site reports medians: a single bad price can move a mean by tens of thousands of dollars, while the median barely notices. The table and chart show the ${rows.length} cities that lost at least one sale to the rule.`;
+  $('p1-tbody').innerHTML = rows.map(r => `<tr><td data-label="City">${r.city}</td><td data-label="Sales removed">${r.removed}</td><td data-label="Mean, all rows">${fmt.usd(r.mA)}</td>
+    <td data-label="Mean, $10K–$5M">${fmt.usd(r.mV)}</td><td data-label="Change in mean">${fmt.signedPct(r.chg)}</td><td data-label="Median, all rows">${fmt.usd(r.dA)}</td><td data-label="Median, $10K–$5M">${fmt.usd(r.dV)}</td></tr>`).join('');
+  dumbbellChart($('c-p1'), {
+    title: 'Mean sale price before and after the price rule', xLabel: 'Mean sale price', yLabel: 'City', tickFmt: fmt.usdShort,
+    legend: '<span class="key key-a"></span>$10K–$5M only <span class="key key-b"></span>All rows',
+    data: rows.map((r, i) => ({ label: r.city, a: r.mV, b: r.mA, valueLabel: fmt.signedPct(r.chg), highlight: i === 0,
+      tip: `<b>${r.city}</b><br>Mean, all rows: ${fmt.usd(r.mA)}<br>Mean, $10K–$5M: ${fmt.usd(r.mV)}<br>Sales removed: ${r.removed}` }))
+  });
+  $('m-excluded').textContent = `This leaves out ${fmt.int(under.length)} sales under $10,000 and ${fmt.int(over.length)} over $5,000,000, ${fmt.int(under.length + over.length)} of ${fmt.int(S.all.length)} in total.`;
+  const noDate = S.all.filter(r => !r.saleDate).length;
+  $('m-dates').textContent = `Sales run from ${S.dateRange.minLabel} to ${S.dateRange.maxLabel}, so ${S.dateRange.minYear} and ${S.dateRange.maxYear} are partial years. ${noDate} sales have no sale date and are left out of anything by year or month.`;
+}
+
 // ---------- controls for Q7-Q10 ----------
 function fillSelect(sel, options, value) {
   sel.innerHTML = options.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('');
@@ -254,7 +287,7 @@ loadSales('data/college_town_home_sales.csv')
     document.body.classList.remove('loading');
     setupQuestionControls();
     setupExplore();
-    [renderQ1, renderQ2, renderQ3, renderQ4, renderQ5, renderQ6, renderQ7, renderQ8, renderQ9, renderQ10].forEach(f => f());
+    [renderQ1, renderQ2, renderQ3, renderQ4, renderQ5, renderQ6, renderQ7, renderQ8, renderQ9, renderQ10, renderInsights].forEach(f => f());
   })
   .catch(err => {
     $('loading').innerHTML = location.protocol === 'file:'

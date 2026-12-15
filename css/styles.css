@@ -134,3 +134,13 @@ html { scroll-behavior: smooth; }
 }
 .chart-svg .line { fill: none; stroke: var(--accent); stroke-width: 2.5; }
 .chart-svg .pt { fill: var(--accent); }
+
+/* ---------- Round 3: insights and methods ---------- */
+.insights, .methods { border-top: 1px solid var(--line); padding: 1.5rem 0; }
+.insight { margin-bottom: 2rem; }
+.insight h3, .methods h3 { font-size: 1.1rem; }
+.methods-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.methods li { margin-bottom: .4rem; }
+.citation { border-top: 1px solid var(--line); padding-top: 1rem; font-size: .9rem; }
+.data-table.plain th { cursor: default; }
+@media (max-width: 760px) { .methods-grid { grid-template-columns: 1fr; gap: 0; } }

@@ -204,6 +204,64 @@
       <p class="answer" id="a10"></p>
       <div class="chart" id="c10"></div>
     </section>
+    <section class="insights" id="insights" aria-labelledby="insights-title">
+      <h2 id="insights-title">Insights</h2>
+
+      <article class="insight" id="p1">
+        <h3><span class="qnum">P1</span> Data quality: impossible prices</h3>
+        <p id="p1-text"></p>
+        <div class="table-wrap">
+          <table class="data-table plain" id="p1-table">
+            <thead><tr><th scope="col">City</th><th scope="col">Sales removed</th><th scope="col">Mean, all rows</th><th scope="col">Mean, $10K–$5M</th><th scope="col">Change in mean</th><th scope="col">Median, all rows</th><th scope="col">Median, $10K–$5M</th></tr></thead>
+            <tbody id="p1-tbody"></tbody>
+          </table>
+        </div>
+        <div class="chart" id="c-p1"></div>
+      </article>
+
+      <article class="insight" id="p2">
+        <h3><span class="qnum">P2</span> Working with a coding agent</h3>
+        <p>I built this site with Claude Code on the web instead of writing pandas in a Jupyter notebook, and the biggest difference was what my job became. In a notebook I write every groupby myself and I know exactly what each line does. With the agent, I described what I wanted and spent my time checking whether the numbers were right and whether the page worked.</p>
+        <p>Some things went much faster. The required features, like the map filter, the dual range slider, links that save the filters, dark mode and a table that turns into cards on a phone, would have taken me days to learn as a data science student. A notebook can't produce any of them anyway, since it only shows results to me, not to a visitor who picks their own settings for Q7 to Q10.</p>
+        <p>The agent also made mistakes, and checking caught them. Its first trend chart showed a point labeled "null Q0", because six sales have no sale date. On the first fallback map, Champaign was hidden behind Lafayette and couldn't be clicked. Both showed up when we screenshotted the page, and both were fixed by filtering out rows without dates and drawing small circles on top. The agent also checked every answer against a separate pandas calculation. That check is why Q5 reports a four-way tie at 7.0 days: a quick <code>idxmin()</code> in a notebook would have returned only one campus and hidden the other three.</p>
+        <p>Not everything was the agent's fault. In Part 1, I opened the downloaded file on my laptop and saw blank boxes, and I thought the data was wrong. It turned out browsers block a local page from loading the CSV, so the page only works from the live site.</p>
+        <p>I prefer the agent for building something people will use, and a notebook for checking a single number. The best results came from using both.</p>
+      </article>
+    </section>
+
+    <section class="methods" id="methods" aria-labelledby="methods-title">
+      <h2 id="methods-title">Data &amp; methods</h2>
+      <div class="methods-grid">
+        <div>
+          <h3>Rules used for every number</h3>
+          <ul>
+            <li><strong>Price rule:</strong> only sales with a sale price from $10,000 to $5,000,000, inclusive, are analyzed. <span id="m-excluded"></span> Q2, Q3 and Q9 use all rows, as those questions ask.</li>
+            <li><strong>Days on market</strong> is the contract date minus the list date, in days. It is computed only for sales that have both dates. A blank date is never treated as zero.</li>
+            <li><strong>Year and month</strong> come from the sale date. <span id="m-dates"></span></li>
+            <li><strong>Medians</strong> are used unless a question asks for the mean. Price per square foot skips homes with a living area that is blank or 0.</li>
+            <li><strong>Campus area</strong> is the <code>university</code> column (11 values). <strong>City</strong> is city and state together (18 values).</li>
+            <li><strong>Ties</strong> are reported in full. When cities or campus areas share the top value, all of them are named and highlighted.</li>
+            <li><strong>Rows are never removed for sharing a street address.</strong> Each sale is identified by <code>listing_id</code>.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Missing values</h3>
+          <ul>
+            <li>Blank list or contract dates leave a sale out of days-on-market figures only. The sale still counts everywhere else.</li>
+            <li>Blank basement and fireplace values mean "not reported". The feature filters offer them as <em>Unknown</em>, separate from <em>No</em>.</li>
+            <li>The year-built filter leaves out homes with no year built only when its range has been narrowed.</li>
+            <li>Q6 uses only sales with a tax amount above $0 and below 10% of the sale price, which removes errors such as a $1,000,000,000 tax bill.</li>
+          </ul>
+          <h3>Charts and tools</h3>
+          <ul>
+            <li>Chart types: horizontal bar (Q1, Q5–Q8), dumbbell (Q2), slope chart (Q3), diverging bar (Q4), column chart (Q9), histogram (Q10) and line chart (Explore).</li>
+            <li>Map: each city sits at the median latitude and longitude of its sales. Map tiles are from © OpenStreetMap contributors and © CARTO.</li>
+            <li>Built with plain HTML, CSS and JavaScript, with Leaflet for the map. Every figure is computed in your browser from <code>data/college_town_home_sales.csv</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="citation"><strong>Data:</strong> College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+    </section>
   </main>
 
   <footer>
